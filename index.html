@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Surat untuk Kamu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=La+Belle+Aurore&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, quiet, a bit cheeky — things left on a dark wooden desk for one person
+   IDEA: an embossed cream envelope on a lace doily; open it and the letter and loose polaroids slide out of it
+   PICTURE: the envelope, built from real photo layers (body, pocket, two-sided flap), with its letter rising out
+   COLOUR and TYPE: dark walnut, ivory embossed paper, aged letter paper, burgundy wax; Special Elite, IM Fell, La Belle Aurore
+   LAYOUT: one desk that grows as the letter comes out; the scratch ticket sits outside it below; cassette docked bottom-right */
+:root{color-scheme:light;--paper:#ebdec2;--ink:#33241a;--soft:#6d533b;--lace:#f6efe2;--seal:#6e2a20;--e:cubic-bezier(.45,.05,.2,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--lace);font:16px/1.6 "Courier Prime",ui-monospace,monospace;overflow-x:clip;min-height:100vh;background:#2a1a10 url("wood.jpg") center top/100% auto repeat-y}
+body:not(.opened) #gosok,body:not(.opened) .close{display:none}
+.hand{font-family:"La Belle Aurore",cursive}
+.kraft{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .18 0 0 0 0 .08 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),#b98b5d}
+.scrap{display:inline-block;position:relative;background:var(--paper);color:var(--ink);padding:10px 20px 11px;font:15px "Special Elite",monospace;box-shadow:0 6px 12px rgba(0,0,0,.35);clip-path:polygon(0 4%,8% 0,22% 5%,40% 1%,58% 4%,77% 0,92% 5%,100% 2%,99% 96%,85% 100%,66% 95%,47% 100%,28% 96%,12% 100%,0 97%)}
+.band{padding:clamp(60px,10vw,120px) max(4vw,14px)}
+.tape{position:absolute;width:86px;height:26px;background:rgba(226,206,168,.7);box-shadow:0 1px 2px rgba(0,0,0,.18);clip-path:polygon(4% 0,96% 6%,100% 50%,95% 100%,3% 94%,0 48%)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px dashed #e7c79a;outline-offset:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ DESK: envelope, letter, photos ============ -->
+<style>
+#desk{position:relative;height:100vh;transition:height 1.2s var(--e)}
+#desk.instant,#desk.instant *{transition:none!important}
+#desk>*{position:absolute}
+#doily{left:calc(var(--ex) + var(--ew)/2);top:calc(var(--ey) + var(--eh)/2);width:calc(var(--ew)*1.22);translate:-50% -50%;rotate:9deg;z-index:0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));pointer-events:none;transition:top 1.2s var(--e)}
+.ebody,.epocket{left:var(--ex);top:var(--ey);width:var(--ew);height:var(--eh);transition:top 1.2s var(--e);pointer-events:none}
+.ebody{z-index:1;filter:drop-shadow(0 24px 22px rgba(0,0,0,.55)) drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.epocket{z-index:5;filter:drop-shadow(0 -3px 5px rgba(40,20,5,.28))}
+.epocket .clip{position:absolute;inset:0;pointer-events:auto;clip-path:polygon(0 0,35.4% 41%,65.8% 41%,100% 0,100% 100%,0 100%)}
+.ebody img,.epocket img{position:absolute;left:-.902%;top:0;width:101.8%;height:100.95%}
+.eflap{left:var(--ex);top:var(--ey);width:var(--ew);height:calc(var(--eh)*.6924);transform-origin:50% 0;transform:perspective(1500px) rotateX(0deg);transform-style:preserve-3d;z-index:6;transition:top 1.2s var(--e),transform .9s cubic-bezier(.5,0,.3,1),z-index 0s .45s;pointer-events:none}
+#desk.flapopen .epocket{cursor:pointer}
+#desk:not(.flapopen) .epocket .clip{pointer-events:none}
+#desk.flapopen .eflap{transform:perspective(1500px) rotateX(180deg);z-index:2}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.front img{display:block;width:100%;height:92.49%;filter:drop-shadow(0 7px 6px rgba(40,20,5,.32))}
+.face.back{transform:rotateX(180deg)}
+.face.back img{position:absolute;left:-.902%;top:-1.14%;width:101.8%;height:102.05%;filter:drop-shadow(0 0 10px rgba(0,0,0,.35))}
+.twine{z-index:7;top:calc(var(--ey) - var(--eh)*.05);height:calc(var(--eh)*1.1);left:calc(var(--ex) + var(--ew)*.24);width:5px;background:repeating-linear-gradient(35deg,#e7d4b1 0 3px,#bfa47a 3px 5px);box-shadow:1px 1px 2px rgba(0,0,0,.4)}
+.twine.b{left:calc(var(--ex) + var(--ew)*.28);rotate:3deg}
+.sprig{z-index:6;left:calc(var(--ex) + var(--ew)*.02);top:calc(var(--ey) - var(--eh)*.5);width:calc(var(--ew)*.33);rotate:-24deg;filter:drop-shadow(2px 5px 4px rgba(0,0,0,.4));pointer-events:none}
+.tag{z-index:8;left:calc(var(--ex) + var(--ew)*.17);top:calc(var(--ey) + var(--eh)*.9);white-space:nowrap;padding:14px 14px 10px 26px;rotate:-12deg;color:#2e1d12;font-size:22px;clip-path:polygon(18% 0,100% 0,100% 100%,18% 100%,0 50%);box-shadow:0 3px 6px rgba(0,0,0,.3)}
+.tag::before{content:"";position:absolute;left:14px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#3a2414}
+.seal{z-index:9;left:calc(var(--ex) + var(--ew)*.485);top:calc(var(--ey) + var(--eh)*.565);width:clamp(70px,17vw,90px);aspect-ratio:1;translate:-50% -50%;border:0;padding:0;background:none}
+.seal img{width:100%;height:100%;display:block;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45)) drop-shadow(0 1px 1px rgba(0,0,0,.3));transition:transform .3s}
+.seal:hover img{transform:rotate(-8deg) scale(1.05)}
+#psst{z-index:9;white-space:nowrap;left:50%;top:max(14px,calc(var(--ey) - var(--eh)*.62 - 46px));translate:-50% 0;rotate:-2deg}
+#hint{z-index:9;left:0;right:0;text-align:center;top:calc(var(--ey) + var(--eh)*1.36 + 6px);font-size:24px;color:#f3e2c4;rotate:-3deg;text-shadow:0 1px 2px #1a0e06,0 0 12px #1a0e06;pointer-events:none}
+.twine,.sprig,.tag,.seal,#psst,#hint{transition:top 1.2s var(--e),opacity .45s .1s,transform .5s .1s}
+#desk.opening .twine,#desk.opening .sprig,#desk.opening .tag,#desk.opening .seal,#desk.opening #psst,#desk.opening #hint{opacity:0;transform:translateY(26px) rotate(-14deg);pointer-events:none;transition:top 1.2s var(--e),opacity .4s,transform .5s}
+#desk.opening .seal{transform:scale(.4) rotate(-40deg)}
+</style>
+<section id="desk" aria-label="Amplop dan surat">
+  <svg id="doily" viewBox="-260 -260 520 520" aria-hidden="true"></svg>
+  <div class="ebody"><img src="env-body.webp" alt=""></div>
+  <div class="eflap"><div class="face front"><img src="env-flap-closed.webp" alt=""></div><div class="face back"><img src="env-flap-open.webp" alt=""></div></div>
+  <!-- LETTER + PHOTOS are inserted here by position (z-index), see below -->
+  <style>
+  .letter{z-index:4;left:calc(var(--ex) + var(--ew)*.03);width:calc(var(--ew)*.94);top:var(--ly);height:var(--lh);overflow:hidden;color:var(--ink);transition:top 1s var(--e),height 1.2s var(--e);
+  background:
+  linear-gradient(180deg,transparent 0 calc(var(--eh)*.84 - 1px),rgba(255,255,255,.4) calc(var(--eh)*.84 - 1px) calc(var(--eh)*.84),rgba(90,60,25,.16) calc(var(--eh)*.84) calc(var(--eh)*.84 + 2px),transparent 0),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .12 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  radial-gradient(ellipse at 12% 40%,rgba(140,90,35,.16),transparent 40%),linear-gradient(var(--paper),#e2d0ac);
+  box-shadow:0 18px 30px rgba(0,0,0,.45),inset 0 0 60px rgba(120,78,28,.38),inset 0 0 10px rgba(90,55,20,.3)}
+  .lace{position:absolute;left:0;right:0;top:0;height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath fill='%23f6efe2' fill-rule='evenodd' d='M0 0H30V14A15 15 0 0 1 0 14Z M15 7.5a3.6 3.6 0 1 0 .01 0Z M4 3a1.5 1.5 0 1 0 .01 0Z M26 3a1.5 1.5 0 1 0 .01 0Z M8 17a1.4 1.4 0 1 0 .01 0Z M22 17a1.4 1.4 0 1 0 .01 0Z'/%3E%3Ccircle cx='15' cy='27.5' r='1.8' fill='%23f6efe2'/%3E%3C/svg%3E") repeat-x;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+  .lc{padding:clamp(40px,6vw,58px) clamp(18px,5vw,40px) calc(var(--eh)*.45 + 34px)}
+  .pm{position:absolute;right:clamp(8px,3vw,22px);top:clamp(30px,5vw,42px);width:clamp(80px,19vw,108px);transform:rotate(14deg);opacity:.82}
+  .place{font:13.5px "Special Elite",monospace;color:var(--soft);padding-right:clamp(80px,20vw,120px);min-height:50px}
+  .greet{font-size:clamp(28px,6vw,38px);margin:14px 0 10px;line-height:1.2}
+  .lb p{font:clamp(14.5px,3.6vw,16.5px)/1.9 "Special Elite","Courier Prime",monospace;margin:0 0 1.1em}
+  .lb w{display:inline-block;white-space:nowrap}
+  .lb span{display:inline-block}
+  .lb span.h{visibility:hidden}
+  .lb .car{display:inline-block;width:.55em;height:1.1em;vertical-align:-.15em;background:var(--ink);animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .sign{margin-top:22px;font:14.5px "Special Elite",monospace;color:var(--soft);padding-left:42%}
+  .sign .hand{display:block;font-size:clamp(30px,6vw,40px);color:var(--ink);transform:rotate(-4deg)}
+  .lacts{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+  .link{background:none;border:0;padding:10px 4px;min-height:44px;color:#7a2c20;font:14px "Special Elite",monospace;text-decoration:underline;text-underline-offset:4px}
+  .lacts .link{color:var(--soft)}
+  .pola{position:absolute;z-index:3;left:0;top:0;width:var(--pw);background:#f7f0e3;padding:8px 8px 40px;border:0;box-shadow:0 12px 20px rgba(0,0,0,.45);color:var(--ink);touch-action:manipulation;-webkit-touch-callout:none;cursor:grab;user-select:none;-webkit-user-select:none;transition:left 1.1s var(--e),top 1.1s var(--e),rotate 1.1s var(--e),box-shadow .2s}
+  .pola.drag{cursor:grabbing;box-shadow:0 26px 34px rgba(0,0,0,.5);transition:box-shadow .2s}
+  .pola .ph,.pola img{display:block;width:100%;aspect-ratio:1;object-fit:cover;pointer-events:none;filter:sepia(.18) contrast(1.02)}
+  .pola span{position:absolute;left:6px;right:6px;bottom:6px;font-size:clamp(16px,3.4vw,21px);text-align:center;pointer-events:none}
+  .ph{background:linear-gradient(145deg,#a98060,#6e4a30);display:grid;place-items:center;color:#f1e2c8;font:12px "Special Elite",monospace;text-align:center}
+  .ph svg{width:30%;opacity:.7;display:block;margin:0 auto 6px}
+  </style>
+  <article class="letter" id="letter">
+    <div class="lace"></div>
+    <div class="lc" id="lc">
+      <svg class="pm" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><path id="ring" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1-86 0"/><filter id="rough"><feTurbulence baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter></defs>
+        <g filter="url(#rough)" fill="none" stroke="#7a2c20"><circle cx="60" cy="60" r="56" stroke-width="2.6"/><circle cx="60" cy="60" r="34" stroke-width="1.6"/></g>
+        <g filter="url(#rough)" fill="#7a2c20" font-family="IM Fell English SC,serif">
+          <text font-size="11.5" letter-spacing="1.6"><textPath href="#ring">since 18 · 03 · 2022 — ambon — with love —</textPath></text>
+          <text x="60" y="52" text-anchor="middle" font-size="11" letter-spacing="2">day</text>
+          <text x="60" y="74" text-anchor="middle" font-size="21" id="dayno">0</text>
+        </g>
+      </svg>
+      <div class="place" id="today">Ambon</div>
+      <div class="greet hand">My dear Tung, mas jakik,</div>
+      <div class="lb" id="lb"></div>
+      <div class="sign">always yours,<span class="hand">Hana</span></div>
+      <div class="lacts"><button class="link" id="skip">skip typing ›</button></div>
+    </div>
+  </article>
+  <div id="photos" style="display:contents"></div>
+  <div class="epocket"><div class="clip"><img src="env-body.webp" alt=""></div></div>
+  <div class="twine"></div><div class="twine b"></div>
+  <img class="sprig" src="flower.webp" alt="">
+  <div class="tag kraft hand">Mas Zaki.</div>
+  <button class="seal" id="seal" aria-label="Buka surat"><img src="seal.webp" alt=""></button>
+  <div class="scrap" id="psst">for my one and only...</div>
+  <div class="hand" id="hint">tap the seal</div>
+</section>
+<p style="text-align:center;font-size:12px;color:#d9c4a0;opacity:.7;margin:0;padding:0 16px" id="draftnote" hidden>isi surat masih contoh — nanti diganti yang asli</p>
+
+<!-- ============ SCRATCH TICKET ============ -->
+<style>
+.lbl{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:0 auto 34px;flex-wrap:wrap}
+.lbl .scrap{transform:rotate(2deg);font-size:17px}
+.lbl .scrap .tape{top:-13px;left:50%;translate:-50% 0;width:64px;transform:rotate(4deg)}
+.lbl .hand{font-size:24px;color:#efdcbc;transform:rotate(-6deg) translateY(10px)}
+.ticket{position:relative;max-width:470px;margin:0 auto;transform:rotate(1.4deg);filter:drop-shadow(0 22px 22px rgba(0,0,0,.45))}
+.tk{padding:22px clamp(22px,5vw,32px) 18px;color:var(--ink);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .12 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),#efe2c6;
+-webkit-mask:radial-gradient(circle 6px at 0 50%,#0000 96%,#000) 0 0/51% 18px repeat-y,radial-gradient(circle 6px at 100% 50%,#0000 96%,#000) 100% 0/51% 18px repeat-y;mask:radial-gradient(circle 6px at 0 50%,#0000 96%,#000) 0 0/51% 18px repeat-y,radial-gradient(circle 6px at 100% 50%,#0000 96%,#000) 100% 0/51% 18px repeat-y}
+.tk-top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid var(--ink);padding-bottom:6px;font:13px "IM Fell English SC",serif;letter-spacing:.12em;color:#7a2c20}
+.tk h2{margin:10px 0 2px;text-align:center;font:400 clamp(38px,9vw,52px)/1 "IM Fell English SC",serif;letter-spacing:.04em;color:var(--ink)}
+.tk .rule{text-align:center;font:italic 16px "IM Fell English",serif;color:var(--soft);margin:0 0 16px}
+.tk .rule::before,.tk .rule::after{content:"  ❦  ";color:#7a2c20;font-style:normal}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,2vw,11px);padding:10px;border:1.5px solid var(--ink);outline:1px solid var(--ink);outline-offset:3px}
+.tile{position:relative;aspect-ratio:1;overflow:hidden;background:#f6eedd}
+.tile canvas{position:absolute;z-index:3;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .6s}
+.tile.revealed canvas{opacity:0;pointer-events:none}
+.grid.spent .tile canvas{touch-action:auto}
+.tile.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.under{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:3px;padding:6px;text-align:center}
+.under svg.ic{width:54%;height:auto}
+.under .nm{font:clamp(11px,2.8vw,14px)/1.1 "IM Fell English SC",serif;letter-spacing:.03em}
+.under.prize{box-shadow:inset 0 0 0 2px #7a2c20,inset 0 0 0 4px #f6eedd,inset 0 0 0 5px #7a2c20}
+.under.zonk{padding:0}
+.under.zonk img,.under.zonk .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stamp{position:absolute;z-index:2;left:50%;top:50%;translate:-50% -50%;rotate:-16deg;font:clamp(15px,4.2vw,22px) "Special Elite",monospace;color:#8a2c1e;border:2.5px double #8a2c1e;padding:1px 8px;background:rgba(246,239,226,.78);mix-blend-mode:multiply}
+.stub{position:relative;margin-top:-1px;padding:14px clamp(22px,5vw,32px) 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#e6d5b4;color:var(--soft);font:12px/1.4 "Special Elite",monospace;
+-webkit-mask:radial-gradient(circle 6px at 0 50%,#0000 96%,#000) 0 0/51% 18px repeat-y,radial-gradient(circle 6px at 100% 50%,#0000 96%,#000) 100% 0/51% 18px repeat-y;mask:radial-gradient(circle 6px at 0 50%,#0000 96%,#000) 0 0/51% 18px repeat-y,radial-gradient(circle 6px at 100% 50%,#0000 96%,#000) 100% 0/51% 18px repeat-y}
+.stub::before{content:"";position:absolute;top:0;left:14px;right:14px;border-top:2px dashed rgba(51,36,26,.45)}
+.holes{display:flex;gap:9px;flex:none}
+.holes i{width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(122,44,32,.6);display:grid;place-items:center;font:normal 11px "IM Fell English SC",serif;color:#7a2c20}
+.holes i.used{background:#3a2414;border-color:#2a190e;box-shadow:inset 0 2px 4px rgba(0,0,0,.6);color:transparent}
+#result{padding:16px 6px 4px;text-align:center;font:15px/1.7 "Special Elite",monospace}
+#result h3{margin:0 0 4px;font:400 26px "IM Fell English SC",serif;color:#7a2c20}
+#result ul{list-style:none;padding:0;margin:6px 0 10px}
+.link{background:none;border:0;padding:10px;color:#7a2c20;font:15px "Special Elite",monospace;text-decoration:underline;text-underline-offset:4px}
+</style>
+<section class="band" id="gosok">
+  <div class="lbl"><span class="scrap"><span class="tape"></span>a lil' something for you</span><span class="hand">↙ scratch it</span></div>
+  <div class="ticket">
+    <div class="tk">
+      <div class="tk-top"><span>admit one</span><span>no. 0318</span></div>
+      <h2>Lucky Scratch</h2>
+      <p class="rule">3 chances, 4 prizes, 5 zonk. choose wisely, babe</p>
+      <div class="grid" id="grid"></div>
+      <div id="result" hidden></div>
+    </div>
+    <div class="stub">
+      <span>keep this stub —<br>redeemable anytime, no expiry</span>
+      <span class="holes" id="holes"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLOSING ============ -->
+<style>
+.close{display:grid;justify-items:center;gap:20px;padding:clamp(60px,10vw,110px) 16px 170px;text-align:center}
+.close .hand{font-size:clamp(34px,7vw,50px);color:var(--lace);line-height:1.2;transform:rotate(-3deg);margin:0}
+.close .scrap{transform:rotate(1.5deg);max-width:360px;text-align:left}
+.close .link{color:#efdcbc}
+</style>
+<section class="close">
+  <p class="hand">see you in the next letter,</p>
+  <div class="scrap">P.S. i love you so, so much. more than kopi, more than ayam bu tumbar, more than anything.</div>
+  <div><button class="link" id="reread">read it again ↑</button></div>
+</section>
+
+<!-- ============ CASSETTE PLAYER ============ -->
+<style>
+#tape{position:fixed;z-index:40;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:clamp(112px,28vw,150px);transform:rotate(-4deg);display:grid;gap:4px;justify-items:center}
+#tape[hidden]{display:none}
+.cas{width:100%;aspect-ratio:1.6;border:0;padding:7px;border-radius:7px;background:linear-gradient(#4a2f1c,#36210f);box-shadow:0 10px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);position:relative}
+.cas .lab{position:absolute;inset:7px 7px 22%;border-radius:3px;background:var(--paper);color:var(--ink);padding:3px 7px;text-align:left}
+.cas .lab b{display:block;font:400 clamp(13px,3vw,16px)/1.1 "La Belle Aurore",cursive;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cas .lab small{font:9px "IM Fell English SC",serif;letter-spacing:.1em;color:#7a2c20}
+.cas .win{position:absolute;left:24%;right:24%;bottom:30%;height:30%;border-radius:20px;background:#22150c;display:flex;justify-content:space-between;align-items:center;padding:0 6%}
+.reel{width:clamp(15px,3.6vw,19px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#22150c 0 22%,transparent 24%),repeating-conic-gradient(#efe3cc 0 25deg,#8d7457 25deg 60deg);animation:spin 2.2s linear infinite;animation-play-state:paused}
+#tape.on .reel{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cas .foot{position:absolute;left:20%;right:20%;bottom:0;height:16%;background:#2b1a0e;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
+.tstat{font:11px "Special Elite",monospace;color:#efdcbc;text-shadow:0 1px 3px #000;transform:rotate(4deg)}
+.tstat label{text-decoration:underline;cursor:pointer;color:#f3cf9c}
+#toast{position:fixed;z-index:70;left:50%;bottom:120px;translate:-50% 20px;opacity:0;background:var(--paper);color:var(--ink);padding:10px 18px;font:14px "Special Elite",monospace;box-shadow:0 6px 16px rgba(0,0,0,.4);transition:.35s;pointer-events:none;max-width:88vw;text-align:center;rotate:-1deg}
+#toast.show{opacity:1;translate:-50% 0}
+#lbx{position:fixed;inset:0;z-index:60;background:rgba(25,13,6,.86);display:grid;place-items:center;padding:24px}
+#lbx[hidden]{display:none}
+#lbx .pola{position:relative;--pw:min(86vw,440px);rotate:-2deg;cursor:zoom-out}
+#lbx .pola span{font-size:28px}
+</style>
+<div id="tape" hidden>
+  <button class="cas" id="pbtn" aria-label="Putar atau jeda lagu">
+    <span class="lab"><small>side a</small><b id="ptitle">our first song</b></span>
+    <span class="win"><i class="reel"></i><i class="reel"></i></span>
+    <span class="foot"></span>
+  </button>
+  <div class="tstat" id="psub">tap to play</div>
+  <input type="file" id="pfile" accept="audio/*" hidden>
+</div>
+<audio id="audio" loop preload="auto"></audio>
+<div id="lbx" hidden></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* ====== ISI YANG NANTI DIGANTI ====== */
+const SONG = {src:'song.mp3', title:'Ah', artist:'Nadin Amizah'};
+const START = new Date(2022, 2, 18);
+const CHANCES = 3;
+const LETTER = [
+  "I feel so, so lucky to have you. Dari sekian banyak orang di dunia ini, somehow Hana dapet orang yang ngerti ay, bahkan di hari-hari waktu ay sendiri nggak ngerti sama diri sendiri. Mas tau kapan ay butuh ditemenin, kapan ay cuma butuh didengerin, dan kapan ay harus dikasih makan dulu baru bisa diajak ngobrol. Buat Hana, itu bukan hal kecil.",
+  "Mas, Hana bangga banget sama mas. Hana liat gimana mas selalu usahain yang terbaik, buat orang-orang di sekitar mas, buat kita, even when you’re quietly fighting your own battles. Mas jarang ngeluh dan jarang nunjukin capeknya, tapi Hana tau. And I want you to know that I see it. Semua usaha mas, sekecil apa pun, nggak pernah luput dari Hana.",
+  "Ay juga mau minta maaf. For every time I hurt you, for the words I shouldn’t have said, for the moments ay lebih mentingin ego daripada kita. Hana nggak mau cari pembenaran, karena nggak ada satu pun kesalahan Hana yang bisa diwajarkan. Yang bisa Hana lakuin cuma belajar, dan terus berusaha jadi pasangan terbaik buat mas. Maybe not a perfect one, but one who keeps trying, every single day.",
+  "Hana mau terus nemenin mas. Di setiap usaha mas, di setiap langkah kecil maupun besar. I want to watch you grow. Hana mau ikut ngerayain waktu semuanya jalan, dan tetap duduk di samping mas waktu semuanya kerasa stuck. Karena buat Hana, mas nggak harus selalu kuat atau selalu berhasil. Mas cukup jadi mas, dan Hana bakal selalu ada di situ.",
+  "Makasih ya udah sabar sama ay, udah ketawa sama jokes ay yang garing, dan udah jadi tempat pulang yang paling tenang. I don’t say it enough, but you mean the world to me.",
+  "Oh iya, siapa tau mas kangen judi, jadi Hana ada hadiah habis ini WKWKWKWKWK. Semoga hoki. Hehe."
+];
+const PRIZES = [
+  {name:'Kopi Tuku + Donat', note:'kopi + donat, my treat', ic:'coffee'},
+  {name:'Ayam Bu Tumbar', note:'lunch date, aku yang bayar', ic:'chicken'},
+  {name:'Billiard 2 Jam', note:'bareng temen-temen, on me', ic:'billiard'},
+  {name:'Voucher Belanja', note:'belanja apa aja, on me', ic:'voucher'}
+];
+const ZONKS = [1,2,3,4,5].map(n => ({img:'aib' + n + '.webp', cap:'aib #' + n}));
+const PHOTOS = [
+  {img:'night-ride.webp', cap:'night ride'}, {img:'airport.webp', cap:'airport that we hate'}, {img:'we-3-eat.webp', cap:'we <3 to eat'},
+  {img:'open-top-tour.webp', cap:'open top tour'}, {img:'mensive-ambon.webp', cap:'mensive @ambon'}, {img:'morella.webp', cap:'laughing at morella'}
+];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let store = null; try { store = window.localStorage; } catch (e) {}
+const KEY = 'surat-gosok-v3';
+const CAM = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.6"/><path d="M8 7l1.5-3h5L16 7"/></svg>`;
+const ph = label => `<div class="ph"><div>${CAM}${esc(label)}</div></div>`;
+
+/* ---- doily ---- */
+let m = '<defs><mask id="dm"><circle r="222" fill="#fff"/>';
+const ring = (n, R, f) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; m += f((R * Math.cos(a)).toFixed(1), (R * Math.sin(a)).toFixed(1), i / n * 360); } };
+ring(40, 226, (x, y) => `<circle cx="${x}" cy="${y}" r="20" fill="#fff"/>`);
+ring(40, 212, (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="#000" transform="rotate(4.5)"/>`);
+ring(24, 0, (x, y, d) => `<ellipse rx="9" ry="22" cy="-172" transform="rotate(${d})" fill="#000"/>`);
+ring(48, 136, (x, y) => `<circle cx="${x}" cy="${y}" r="3.2" fill="#000"/>`);
+ring(16, 0, (x, y, d) => `<path d="M0 -118Q14 -96 0 -74Q-14 -96 0 -118Z" transform="rotate(${d})" fill="#000"/>`);
+m += '<circle r="56" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="3 5"/></mask></defs><circle r="250" fill="#f6efe2" mask="url(#dm)"/>';
+$('#doily').innerHTML = m;
+
+/* ---- date & day ---- */
+const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+$('#today').textContent = 'Ambon, ' + today.toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
+$('#dayno').textContent = (Math.round((today - START) / 864e5) + 1).toLocaleString('id-ID');
+
+/* ---- typed letter ---- */
+const lb = $('#lb');
+const sp = ch => { const y = (Math.random() - .5) * 1.3, r = (Math.random() - .5) * 2.2, o = (.72 + Math.random() * .28).toFixed(2);
+  return `<span class="h" style="transform:translateY(${y.toFixed(2)}px) rotate(${r.toFixed(1)}deg);opacity:${o}">${esc(ch)}</span>`; };
+lb.innerHTML = LETTER.map(p => '<p>' + p.split(' ').map(wd => '<w>' + [...wd].map(sp).join('') + '</w>').join(' ') + '</p>').join('');
+const chars = [...lb.querySelectorAll('span')];
+const caret = document.createElement('i'); caret.className = 'car';
+let ti = 0, tmr = null, typingStarted = false;
+function typeStep() {
+  if (ti >= chars.length) { caret.remove(); const s = $('#skip'); if (s) s.style.visibility = 'hidden'; return; }
+  const c = chars[ti++]; c.classList.remove('h'); c.after(caret);
+  tmr = setTimeout(typeStep, /[.,…]/.test(c.textContent) ? 180 : 14 + Math.random() * 18);
+}
+$('#skip').addEventListener('click', () => { clearTimeout(tmr); chars.forEach(c => c.classList.remove('h')); ti = chars.length; typeStep(); });
+
+/* ---- music ---- */
+const audio = $('#audio'), tape = $('#tape');
+$('#ptitle').textContent = SONG.title;
+if (SONG.src) { audio.src = SONG.src; $('#psub').textContent = SONG.artist + ' · tap to play'; }
+else $('#psub').innerHTML = 'no song yet · <label for="pfile">tes pakai lagu</label>';
+const play = () => audio.play().then(() => { tape.classList.add('on'); if (SONG.src) $('#psub').textContent = SONG.artist + ' · now playing'; }).catch(() => {});
+$('#pbtn').addEventListener('click', () => {
+  if (!audio.src) { $('#pfile').click(); return; }
+  if (audio.paused) play(); else { audio.pause(); tape.classList.remove('on'); if (SONG.src) $('#psub').textContent = SONG.artist + ' · tap to play'; }
+});
+$('#pfile').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  audio.src = URL.createObjectURL(f); $('#psub').textContent = f.name.replace(/\.[^.]+$/, ''); play();
+});
+
+/* ====== DESK: envelope that opens, letter + photos that come out and go back in ====== */
+const desk = $('#desk'), letter = $('#letter'), lc = $('#lc');
+const photosBox = $('#photos');
+photosBox.innerHTML = PHOTOS.map((p, i) => `<button class="pola" data-i="${i}" aria-label="Foto ${i + 1}">${p.img ? `<img src="${esc(p.img)}" alt="">` : ph('foto kita #' + (i + 1))}<span class="hand">${esc(p.cap)}</span></button>`).join('');
+const polas = [...photosBox.children];
+let state = 'closed', busy = false, G = {};
+const seeded = i => { const x = Math.sin(i * 91.7 + 3.1) * 43758.5453; return x - Math.floor(x); };
+
+function geo() {
+  const W = desk.clientWidth, vh = window.innerHeight;
+  const ew = Math.min(W * .92, 520), eh = ew / 1.4, ex = (W - ew) / 2;
+  const eyC = Math.max(190, (vh - eh) / 2 + 40);
+  const pw = Math.round(Math.max(118, Math.min(W * .3, 186)));
+  desk.style.setProperty('--ew', ew + 'px'); desk.style.setProperty('--eh', eh + 'px'); desk.style.setProperty('--ex', ex + 'px');
+  desk.style.setProperty('--pw', pw + 'px');
+  const Lfull = Math.ceil(lc.offsetHeight);
+  const lyPeek = eyC + eh * .45 - eh * .86;
+  const eyOut = lyPeek + Lfull - eh * .45;
+  G = {W, vh, ew, eh, ex, eyC, pw, Lfull, lyPeek, eyOut, lx: ex + ew * .03, lw: ew * .94};
+  return G;
+}
+const setV = o => { for (const k in o) desk.style.setProperty('--' + k, o[k] + 'px'); };
+const ph_h = () => G.pw * 1.25;
+function placePola(el, x, y, r, z) { el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.rotate = r + 'deg'; if (z != null) el.style.zIndex = z; }
+function inEnvPos(i, ey) { const f = (i * .17 + .05) % 1; return [G.ex + (G.ew - G.pw) * (.08 + f * .84), ey + G.eh * .06 + (i % 3) * 4, (seeded(i) - .5) * 14]; }
+function peekPos(i) { const f = (i * .17 + .05) % 1; return [G.ex + (G.ew - G.pw) * (.02 + f * .96), G.lyPeek - G.pw * .55 + seeded(i + 7) * 30, (seeded(i + 2) - .5) * 22]; }
+function outPos() {
+  const {W, lx, lw, lyPeek, Lfull, pw, eyOut, eh} = G, side = (W - lw) / 2, out = [];
+  let bottom = eyOut + eh + 110;
+  if (side >= pw * .72) {
+    polas.forEach((_, i) => {
+      const right = i % 2 === 1, row = Math.floor(i / 2), room = Math.max(0, side - pw * .78 - 12);
+      const y = lyPeek + 10 + row * Math.max(pw * 1.1, (Lfull + eh * .4) / 3.2) + seeded(i + 11) * 40;
+      const x = right ? Math.min(W - pw - 10, lx + lw - pw * .22 + seeded(i + 3) * room) : Math.max(10, lx - pw * .78 - seeded(i + 3) * room);
+      out.push([x, y, (seeded(i + 5) - .5) * 20]); bottom = Math.max(bottom, y + pw * 1.3 + 60);
+    });
+  } else {
+    const top = eyOut + eh + 40;
+    polas.forEach((_, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const x = col ? W - pw - 10 - seeded(i + 3) * 26 : 10 + seeded(i + 3) * 26;
+      const y = top + row * pw * 1.02 + (col ? pw * .42 : 0) + seeded(i + 9) * 18;
+      out.push([x, y, (seeded(i + 5) - .5) * 22]); bottom = Math.max(bottom, y + pw * 1.3 + 50);
+    });
+  }
+  G.deskOut = bottom;
+  return out;
+}
+function layoutClosed() {
+  geo(); setV({ey: G.eyC, ly: G.eyC + G.eh * .06, lh: G.eh * .86});
+  desk.style.height = Math.max(G.vh, G.eyC + G.eh + 150) + 'px';
+  polas.forEach((el, i) => { const p = inEnvPos(i, G.eyC); placePola(el, ...p, 3); });
+}
+function layoutOpen() {
+  geo(); const out = outPos();
+  setV({ey: G.eyOut, ly: G.lyPeek, lh: G.Lfull});
+  desk.style.height = G.deskOut + 'px';
+  polas.forEach((el, i) => placePola(el, ...out[i], 10 + i));
+}
+function instant(fn) { desk.classList.add('instant'); fn(); void desk.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => desk.classList.remove('instant'))); }
+instant(layoutClosed);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!busy) instant(state === 'open' ? layoutOpen : layoutClosed); });
+let lastW = window.innerWidth;
+window.addEventListener('resize', () => { if (busy || Math.abs(window.innerWidth - lastW) < 2) return; lastW = window.innerWidth; instant(state === 'open' ? layoutOpen : layoutClosed); });
+
+async function openEnv() {
+  if (busy || state !== 'closed') return; busy = true;
+  if (audio.src && audio.paused) play();
+  geo();
+  desk.classList.add('opening');
+  await sleep(380);
+  desk.classList.add('flapopen');
+  await sleep(950);
+  setV({ly: G.lyPeek});                                   // letter slides up out of the pocket
+  polas.forEach((el, i) => setTimeout(() => placePola(el, ...peekPos(i)), 120 + i * 70));   // photos peek out behind it
+  await sleep(1150);
+  const out = outPos();
+  desk.style.height = G.deskOut + 'px';
+  setV({ey: G.eyOut, lh: G.Lfull});                       // envelope slides down, letter unfolds to full length
+  polas.forEach((el, i) => setTimeout(() => placePola(el, ...out[i], 10 + i), 160 + i * 110));
+  document.body.classList.add('opened'); tape.hidden = false;
+  await sleep(1300 + polas.length * 110);
+  state = 'open'; busy = false;
+  $('#hint').textContent = 'tap the seal';
+  if (!typingStarted) { typingStarted = true; setTimeout(typeStep, 400); }
+}
+async function closeEnv() {
+  if (busy || state !== 'open') return; busy = true;
+  const target = desk.offsetTop + G.lyPeek - G.pw * .7 - 20;
+  const dist = Math.abs(window.scrollY - target);
+  window.scrollTo({top: Math.max(0, target), behavior: 'smooth'});
+  await sleep(Math.min(1400, 350 + dist / 3));
+  polas.forEach((el, i) => setTimeout(() => placePola(el, ...peekPos(i), 3), i * 80));   // photos gather back behind the letter
+  setV({ey: G.eyC, lh: G.eh * .86});                      // letter folds up, envelope rises to meet it
+  await sleep(1350);
+  setV({ly: G.eyC + G.eh * .06});                         // letter slides back into the pocket
+  polas.forEach((el, i) => { const p = inEnvPos(i, G.eyC); placePola(el, ...p, 3); });
+  await sleep(1100);
+  desk.classList.remove('flapopen');
+  await sleep(900);
+  desk.classList.remove('opening');
+  $('#psst').textContent = 'mau dibaca lagi?';
+  desk.style.height = Math.max(G.vh, G.eyC + G.eh + 150) + 'px';
+  state = 'closed'; busy = false;
+}
+$('#seal').addEventListener('click', openEnv);
+$('.epocket').addEventListener('click', closeEnv);
+$('#reread').addEventListener('click', () => { if (state === 'open') window.scrollTo({top: desk.offsetTop + G.lyPeek - 30, behavior: 'smooth'}); else window.scrollTo({top: 0, behavior: 'smooth'}); });
+
+/* ---- drag photos around the desk; tap to enlarge ---- */
+/* mouse: drag right away. touch: a normal swipe scrolls the page; press and hold ~0.2s to pick a photo up */
+let zTop = 20;
+polas.forEach(el => {
+  let sx, sy, ox, oy, moved = false, active = false, pending = false, hold = null;
+  const pickUp = () => { active = true; pending = false; el.classList.add('drag'); el.style.zIndex = ++zTop; };
+  el.addEventListener('pointerdown', e => {
+    if (state !== 'open' || busy) return;
+    moved = false; sx = e.clientX; sy = e.clientY; ox = parseFloat(el.style.left); oy = parseFloat(el.style.top);
+    if (e.pointerType === 'touch') { pending = true; clearTimeout(hold); hold = setTimeout(() => { if (pending) { try { el.setPointerCapture(e.pointerId); } catch (_) {} pickUp(); } }, 200); }
+    else { el.setPointerCapture(e.pointerId); pickUp(); }
+  });
+  el.addEventListener('touchmove', e => { if (active) e.preventDefault(); }, {passive: false});
+  el.addEventListener('pointermove', e => {
+    if (pending && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 8) { pending = false; clearTimeout(hold); }
+    if (!active) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
+    el.style.left = Math.min(G.W - el.offsetWidth * .5, Math.max(-el.offsetWidth * .5, ox + dx)) + 'px';
+    el.style.top = Math.min(desk.clientHeight - el.offsetHeight * .6, Math.max(0, oy + dy)) + 'px';
+  });
+  let want = false;
+  const open = () => { want = true; };                       // opened on the click that follows, so that click can't close it again
+  el.addEventListener('click', () => { if (!want) return; want = false; const lbx = $('#lbx'); lbx.innerHTML = `<div class="pola">${el.innerHTML}</div>`; lbx.hidden = false; });
+  const end = () => {
+    clearTimeout(hold);
+    if (pending) { pending = false; open(); return; }        // quick tap on touch
+    if (!active) return; active = false; el.classList.remove('drag');
+    if (!moved) open();
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', () => { clearTimeout(hold); pending = false; active = false; el.classList.remove('drag'); });
+});
+$('#lbx').addEventListener('click', () => { $('#lbx').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#lbx').hidden = true; });
+
+const ICONS = {
+  coffee:`<svg class="ic" viewBox="0 0 64 64"><path d="M14 22h26l-3 30H17z" fill="#b98b5d" stroke="#33241a" stroke-width="2"/><rect x="12" y="17" width="30" height="6" rx="2" fill="#5b3a22"/><rect x="16" y="32" width="22" height="9" fill="#ebdec2"/><circle cx="48" cy="46" r="12" fill="#d9a066" stroke="#33241a" stroke-width="2"/><circle cx="48" cy="46" r="8" fill="#6e2a20"/><circle cx="48" cy="46" r="3.5" fill="#f6eedd" stroke="#33241a" stroke-width="1.5"/><path d="M42 40l2 1M53 42l1 2M45 52l2-1M52 50l2 1" stroke="#f6efe2" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+  chicken:`<svg class="ic" viewBox="0 0 64 64"><path d="M38 12c10 0 16 8 14 18-2 9-11 13-19 11l-9 9c1 3-1 6-4 6s-4-2-4-4c-2 0-4-1-4-4s3-5 6-4l9-9c-2-8 2-23 11-23z" fill="#c98a45" stroke="#33241a" stroke-width="2"/><path d="M36 20c3-2 8-2 10 1M34 28c4-1 8 0 11 2" stroke="#8c5a2b" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 44l-6 6" stroke="#f6eedd" stroke-width="4" stroke-linecap="round"/></svg>`,
+  voucher:`<svg class="ic" viewBox="0 0 64 64"><path d="M6 18h52v9a5 5 0 0 0 0 10v9H6v-9a5 5 0 0 0 0-10z" fill="#ebdec2" stroke="#33241a" stroke-width="2"/><path d="M22 19v26" stroke="#6e2a20" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M10 25l4 7-4 7M14 25l-4 0" fill="none"/><text x="14" y="36" font-size="11" text-anchor="middle" font-family="IM Fell English SC,serif" fill="#6e2a20">%</text><path d="M33 30h17l-2 12H35z" fill="#b98b5d" stroke="#33241a" stroke-width="1.8"/><path d="M37 30v-2a4.5 4.5 0 0 1 9 0v2" fill="none" stroke="#33241a" stroke-width="1.8"/><circle cx="41.5" cy="36" r="1.4" fill="#6e2a20"/></svg>`,
+  billiard:`<svg class="ic" viewBox="0 0 64 64"><path d="M6 56L52 10" stroke="#5b3a22" stroke-width="4" stroke-linecap="round"/><path d="M44 18L52 10" stroke="#ebdec2" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="42" r="15" fill="#22160e" stroke="#33241a" stroke-width="2"/><circle cx="38" cy="42" r="6.5" fill="#f6efe2"/><text x="38" y="45.5" font-size="9" text-anchor="middle" font-family="Courier Prime" font-weight="700" fill="#22160e">8</text><circle cx="33" cy="35" r="2.5" fill="#fff" opacity=".35"/></svg>`
+};
+
+/* ---- scratch ticket ---- */
+let st = null;
+try { if (location.hash === '#reset') { store && store.removeItem(KEY); history.replaceState(null, '', location.pathname); } st = JSON.parse(store && store.getItem(KEY)); } catch (e) { st = null; }
+if (!st || !Array.isArray(st.order) || st.order.length !== 9) {
+  const ids = [0,1,2,3,4,5,6,7,8];
+  for (let i = 8; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  st = {order: ids, started: [], revealed: [], all: false};
+}
+const save = () => { try { store && store.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const NP = PRIZES.length;
+const itemOf = id => id < NP ? {t:'prize', ...PRIZES[id]} : {t:'zonk', ...ZONKS[id - NP]};
+const grid = $('#grid');
+grid.innerHTML = st.order.map((id, pos) => {
+  const it = itemOf(id);
+  const under = it.t === 'prize'
+    ? `<div class="under prize">${ICONS[it.ic]}<div class="nm">${esc(it.name)}</div></div>`
+    : `<div class="under zonk">${it.img ? `<img src="${esc(it.img)}" alt="">` : ph(it.cap)}<div class="stamp">ZONK</div></div>`;
+  return `<div class="tile" data-pos="${pos}">${under}<canvas aria-label="Kotak ${pos + 1}, gosok untuk membuka"></canvas></div>`;
+}).join('');
+
+function paintCover(cv) {
+  const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+  cv.width = Math.max(1, r.width * d); cv.height = Math.max(1, r.height * d);
+  const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
+  const w = r.width, h = r.height;
+  const g = c.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, '#c99062'); g.addColorStop(.45, '#9a6440'); g.addColorStop(.55, '#d7a57a'); g.addColorStop(1, '#a86e46');
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.strokeStyle = 'rgba(255,230,200,.16)'; c.lineWidth = 1;
+  for (let x = -h; x < w; x += 4) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + h, h); c.stroke(); }
+  for (let i = 0; i < w * h / 20; i++) { c.fillStyle = `rgba(${Math.random() < .5 ? '255,240,210' : '50,25,10'},${Math.random() * .14})`; c.fillRect(Math.random() * w, Math.random() * h, 1, 1); }
+  c.fillStyle = 'rgba(40,20,8,.7)'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = `${Math.max(12, w / 7.5)}px "IM Fell English SC", serif`; c.fillText('scratch', w / 2, h / 2 - 2);
+  c.font = `${Math.max(9, w / 12)}px serif`; c.fillText('✦', w / 2, h / 2 + w / 6.5);
+}
+const left = () => CHANCES - st.started.length;
+const syncTouch = () => grid.classList.toggle('spent', left() <= 0);
+const drawHoles = () => { $('#holes').innerHTML = Array.from({length: CHANCES}, (_, i) => `<i class="${i < st.started.length ? 'used' : ''}">${i + 1}</i>`).join(''); };
+
+function revealTile(tile, pos, silent) {
+  if (tile.classList.contains('revealed')) return;
+  tile.classList.add('revealed');
+  if (!st.revealed.includes(pos)) st.revealed.push(pos);
+  save();
+  if (!silent) {
+    const it = itemOf(st.order[pos]);
+    toast(it.t === 'prize' ? 'Yay, you got ' + it.name + '!' : 'Oops, zonk. Hello aib kamu hehe');
+    checkDone();
+  }
+}
+function checkDone() {
+  if (!(st.started.length >= CHANCES && st.started.every(p => st.revealed.includes(p)))) return;
+  const won = st.started.map(p => itemOf(st.order[p])).filter(i => i.t === 'prize');
+  const box = $('#result'); box.hidden = false;
+  box.innerHTML = won.length
+    ? `<h3>You got</h3><ul>${won.map(w => `<li>${esc(w.name)} <span style="color:var(--soft)">— ${esc(w.note)}</span></li>`).join('')}</ul><div>screenshot this &amp; claim it from me.</div>`
+    : `<h3>Zonk semua</h3><div>sorry not sorry. tapi tenang, you still get me.</div>`;
+  if (!st.all) box.innerHTML += `<button class="link" id="peek">intip sisanya</button>`;
+  const pk = $('#peek');
+  if (pk) pk.addEventListener('click', () => { st.all = true; save(); grid.querySelectorAll('.tile').forEach((t, i) => revealTile(t, i, true)); pk.remove(); });
+}
+grid.querySelectorAll('.tile').forEach(tile => {
+  const pos = +tile.dataset.pos, cv = tile.querySelector('canvas'), c = cv.getContext('2d');
+  if (st.all || st.revealed.includes(pos)) { tile.classList.add('revealed'); return; }
+  requestAnimationFrame(() => paintCover(cv));
+  let down = false, last = null, moves = 0;
+  const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+  const stroke = (a, b) => { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-out'; c.lineCap = 'round'; c.lineWidth = cv.width / 3.8; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.restore(); };
+  const cleared = () => { const d = c.getImageData(0, 0, cv.width, cv.height).data; let n = 0, k = 0; for (let i = 3; i < d.length; i += 64) { k++; if (d[i] < 128) n++; } return n / k; };
+  cv.addEventListener('pointerdown', e => {
+    tile.dataset.touched = '1';
+    if (!st.started.includes(pos)) {
+      if (left() <= 0) { tile.classList.remove('shake'); void tile.offsetWidth; tile.classList.add('shake'); toast('No more chances, sayang'); return; }
+      st.started.push(pos); save(); drawHoles(); syncTouch();
+    }
+    down = true; cv.setPointerCapture(e.pointerId); last = pt(e); stroke(last, last);
+  });
+  cv.addEventListener('pointermove', e => { if (!down) return; const p = pt(e); stroke(last, p); last = p; if (++moves % 12 === 0 && cleared() > .5) { down = false; revealTile(tile, pos); } });
+  const up = () => { if (!down) return; down = false; if (cleared() > .5) revealTile(tile, pos); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+});
+drawHoles(); checkDone(); syncTouch();
+const ro = new ResizeObserver(() => grid.querySelectorAll('.tile:not(.revealed):not([data-touched]) canvas').forEach(paintCover));
+ro.observe(grid);
+
+}
+</script>
+</body>
+</html>
